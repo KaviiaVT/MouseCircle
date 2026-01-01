@@ -1,6 +1,6 @@
 -- ...existing code...
-local ADDON_NAME = "MouseCircle"
-local DB_NAME = "MouseCircleDB"
+local ADDON_NAME = "MouseFinder"
+local DB_NAME = "MouseFinderDB"
 
 local defaults = {
     enabled = true,
@@ -12,7 +12,7 @@ local defaults = {
     hollow = false,
 }
 
-MouseCircleDB = MouseCircleDB or {}
+MouseFinderDB = MouseFinderDB or {}
 
 local function tblGetOrDefault(tbl, key, def) return (tbl[key] ~= nil) and tbl[key] or def end
 
@@ -23,7 +23,7 @@ circle:Hide()
 circle:SetFrameStrata("TOOLTIP")
 
 local tex = circle:CreateTexture(nil, "ARTWORK")
-tex:SetTexture("Interface\\Addons\\MouseCircle\\Media\\Circle_White.tga")
+tex:SetTexture("Interface\\Addons\\MouseFinder\\Media\\Circle_White.tga")
 tex:SetAllPoints(circle)
 tex:SetBlendMode("ADD")
 
@@ -69,11 +69,11 @@ evt:RegisterEvent("PLAYER_REGEN_DISABLED")
 evt:SetScript("OnEvent", function(self, event, arg1, ...)
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
         -- initialize saved vars with defaults
-        MouseCircleDB = MouseCircleDB or {}
+        MouseFinderDB = MouseFinderDB or {}
         for k, v in pairs(defaults) do
-            if MouseCircleDB[k] == nil then MouseCircleDB[k] = v end
+            if MouseFinderDB[k] == nil then MouseFinderDB[k] = v end
         end
-        cfg = MouseCircleDB
+        cfg = MouseFinderDB
         ApplyConfig()
 
         -- If alwaysVisible mode is enabled, set size, alpha and show immediately
@@ -98,9 +98,9 @@ evt:SetScript("OnEvent", function(self, event, arg1, ...)
 end)
 
 -- Slash command
-SLASH_MOUSECIRCLE1 = "/mousecircle"
-SLASH_MOUSECIRCLE2 = "/mc"
-SlashCmdList["MOUSECIRCLE"] = function(msg)
+SLASH_MOUSEFINDER1 = "/mousefinder"
+SLASH_MOUSEFINDER2 = "/mf"
+SlashCmdList["MOUSEFINDER"] = function(msg)
     local cmd = strtrim(msg or "")
 
     local key, val = strsplit(" ", cmd, 2)
@@ -108,33 +108,33 @@ SlashCmdList["MOUSECIRCLE"] = function(msg)
 
     if key == "toggle" then
         cfg.enabled = not cfg.enabled
-        MouseCircleDB.enabled = cfg.enabled
+        MouseFinderDB.enabled = cfg.enabled
         print(ADDON_NAME .. " enabled:", tostring(cfg.enabled))
     elseif key == "always" then
         cfg.alwaysVisible = not cfg.alwaysVisible
-        MouseCircleDB.alwaysVisible = cfg.alwaysVisible
+        MouseFinderDB.alwaysVisible = cfg.alwaysVisible
         print(ADDON_NAME .. " alwaysVisible:", tostring(cfg.alwaysVisible))
     elseif key == "size" and tonumber(val) then
         cfg.circleSize = tonumber(val)
-        MouseCircleDB.circleSize = cfg.circleSize
+        MouseFinderDB.circleSize = cfg.circleSize
         print(ADDON_NAME .. " circleSize:", cfg.circleSize)
     elseif key == "color" and val then
         local r,g,b = strsplit(" ", val)
         r = tonumber(r); g = tonumber(g); b = tonumber(b)
         if r and g and b then
             cfg.color = {r,g,b}
-            MouseCircleDB.color = cfg.color
+            MouseFinderDB.color = cfg.color
             ApplyConfig()
             print(ADDON_NAME .. " color set")
         else
-            print("Usage: /mc color r g b  (values 0-1)")
+            print("Usage: /mf color r g b  (values 0-1)")
         end
     elseif key == "alpha" and tonumber(val) then
         cfg.startAlpha = tonumber(val)
-        MouseCircleDB.startAlpha = cfg.startAlpha
+        MouseFinderDB.startAlpha = cfg.startAlpha
         tex:SetAlpha(cfg.startAlpha)
         print(ADDON_NAME .. " startAlpha:", cfg.startAlpha)
     else
-        print("/mc toggle | always | size N | color r g b | alpha N")
+        print("/mf toggle | always | size N | color r g b | alpha N")
     end
 end

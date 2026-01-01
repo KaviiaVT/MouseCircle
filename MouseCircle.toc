@@ -1,0 +1,8 @@
+## Title: MouseCircle
+## Notes: Lightweight mouse cursor circle
+## Author: KaviiaVT
+## Version: 1.0
+## Interface: 110207, 120001, 120000
+## SavedVariables: MouseCircleDB
+
+mouse_circle.lua

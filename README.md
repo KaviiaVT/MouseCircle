@@ -118,6 +118,10 @@ After changing persistent settings you can use `/reload` to ensure full UI updat
 - If chat shows usage errors for a command, double-check argument format (e.g., color uses 0–1 floats).
 
 ## Changelog
+- 2026-01-26 — Update initial Circle size to be smaller (default: circleSize = 50)
+               Removed .vs directory from files and added .gitignore
+               Made default circle thicker for better visibility
+
 - 2026-01-01 — Initial public release (defaults: alwaysVisible = true, circleSize = 256, white color, alpha = 1.0).
 
 ## License

@@ -112,10 +112,10 @@ evt:SetScript("OnEvent", function(self, event, arg1)
             MouseFinderDB.opacity = MouseFinderDB.startAlpha
         end
 
-        -- Before 1.2 the line was baked into a fixed image, so it always scaled
+        -- Before 12.1.0 the line was baked into a fixed image, so it always scaled
         -- with the circle: 25/256 of the diameter. Thickness is absolute now, so
         -- derive the equivalent for anyone upgrading. Without this, someone on
-        -- circleSize 256 (the 1.0 default) would drop from a 25px line to 5px.
+        -- circleSize 256 (the original default) would drop from a 25px line to 5px.
         -- A fresh install has no circleSize yet and correctly falls through to
         -- the default below.
         if MouseFinderDB.lineThickness == nil and MouseFinderDB.circleSize then

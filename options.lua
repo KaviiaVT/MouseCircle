@@ -77,7 +77,7 @@ function ns.InitOptions()
         1, 30, 1,
         function(value) return string.format("%d px", value) end)
 
-    AddSlider("MOUSEFINDER_ALPHA", "startAlpha", "Opacity",
+    AddSlider("MOUSEFINDER_OPACITY", "opacity", "Opacity",
         "How solid the circle appears.", 0.1, 1.0, 0.05,
         function(value) return string.format("%d%%", value * 100) end)
 

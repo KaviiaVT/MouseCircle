@@ -8,7 +8,7 @@ local defaults = {
     onlyCombat = false,
     circleSize = 50,
     lineThickness = 5,
-    startAlpha = 1.0,
+    opacity = 1.0,
     color = {1, 1, 1}, -- white
 }
 ns.defaults = defaults
@@ -69,7 +69,7 @@ local function ApplyConfig()
     mask:SetSize(inner, inner)
 
     tex:SetVertexColor(c[1], c[2], c[3])
-    tex:SetAlpha(cfg.startAlpha or defaults.startAlpha)
+    tex:SetAlpha(cfg.opacity or defaults.opacity)
 
     if ShouldShow() then
         UpdatePosition()
@@ -105,6 +105,19 @@ evt:SetScript("OnEvent", function(self, event, arg1)
         if arg1 ~= ADDON_NAME then return end
 
         MouseFinderDB = MouseFinderDB or {}
+
+        -- startAlpha was named for a fade mode that never shipped; it has only
+        -- ever meant opacity. Carry the saved value across before defaults fill in.
+        if MouseFinderDB.opacity == nil and MouseFinderDB.startAlpha ~= nil then
+            MouseFinderDB.opacity = MouseFinderDB.startAlpha
+        end
+
+        -- Keys belonging to removed features, cleared so saved files stop
+        -- carrying them forward forever.
+        MouseFinderDB.startAlpha = nil
+        MouseFinderDB.alwaysVisible = nil
+        MouseFinderDB.hollow = nil
+
         for k, v in pairs(defaults) do
             if MouseFinderDB[k] == nil then MouseFinderDB[k] = v end
         end
@@ -142,8 +155,8 @@ SlashCmdList["MOUSEFINDER"] = function(msg)
         Set("lineThickness", tonumber(val))
         print(ADDON_NAME .. " lineThickness:", cfg.lineThickness)
     elseif key == "alpha" and tonumber(val) then
-        Set("startAlpha", tonumber(val))
-        print(ADDON_NAME .. " startAlpha:", cfg.startAlpha)
+        Set("opacity", tonumber(val))
+        print(ADDON_NAME .. " opacity:", cfg.opacity)
     elseif key == "color" and val then
         local r, g, b = strsplit(" ", val)
         r, g, b = tonumber(r), tonumber(g), tonumber(b)

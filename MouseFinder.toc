@@ -1,8 +1,9 @@
 ## Title: MouseFinder
 ## Notes: Lightweight mouse cursor circle
 ## Author: KaviiaVT
-## Version: 1.0
-## Interface: 110207, 120001, 120000
+## Version: 1.1
+## Interface: 120100, 120007
 ## SavedVariables: MouseFinderDB
 
 mouse_finder.lua
+options.lua

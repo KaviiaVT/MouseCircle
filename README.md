@@ -10,7 +10,8 @@ MouseFinder is a lightweight World of Warcraft addon that draws a clear, customi
 - Draws a circle around the mouse cursor.
 - Lightweight and dependency-free.
 - Customizable size, color, and alpha (transparency).
-- Option to keep the circle always visible or controlled by combat state (saved variables).
+- In-game options panel (Escape > Options > AddOns > MouseFinder), including a colour picker.
+- Optional combat-only mode.
 - Uses a texture in the `Media/` folder.
 
 ## Installation
@@ -21,27 +22,41 @@ MouseFinder is a lightweight World of Warcraft addon that draws a clear, customi
 4. Enable the addon in the AddOn list on the character select screen or in-game.
 
 ## Usage overview
+
+### Options panel
+Typing `/mf` with no arguments opens the options panel. You can also reach it through
+Escape > Options > AddOns > MouseFinder, or by searching the options window.
+
+The panel exposes every setting: Enabled, Only in combat, Circle size, Opacity, and a
+Circle colour button that opens the standard colour picker.
+
+### Slash commands
 The addon registers two slash commands:
 - `/mousefinder`
 - `/mf`
 
-Type `/mf` or `/mousefinder` followed by a subcommand to configure the addon.
+Every setting is available both in the panel and as a slash command; the two stay in
+sync, so changing one immediately updates the other.
 
-When the addon loads it initializes saved settings in `MouseFinderDB`. If `alwaysVisible` is enabled (default), the circle will appear immediately and follow the cursor.
+When the addon loads it initializes saved settings in `MouseFinderDB` and the circle
+appears immediately, following the cursor.
 
 ## Command reference (full syntax)
 
+- `/mf` or `/mousefinder` with no arguments
+  - Opens the in-game options panel.
+
 - `/mf toggle`
   - Description: Toggle the addon on/off (controls `enabled`).
-  - Effect: Flips the enabled state and saves it to `MouseFinderDB.enabled`.
+  - Effect: Flips the enabled state, shows or hides the circle, and saves to `MouseFinderDB.enabled`.
   - Example: `/mf toggle`
   - Example chat output: `MouseFinder enabled: true`
 
-- `/mf always`
-  - Description: Toggle always-visible mode on/off (controls `alwaysVisible`).
-  - Effect: If turned on, the circle is shown persistently and follows the cursor. Saves to `MouseFinderDB.alwaysVisible`.
-  - Example: `/mf always`
-  - Example chat output: `MouseFinder alwaysVisible: true`
+- `/mf combat`
+  - Description: Toggle combat-only mode on/off (controls `onlyCombat`).
+  - Effect: When on, the circle is hidden unless you are in combat. Saves to `MouseFinderDB.onlyCombat`.
+  - Example: `/mf combat`
+  - Example chat output: `MouseFinder onlyCombat: true`
 
 - `/mf size N`
   - Description: Set the diameter (size) of the circle in pixels (integer).
@@ -50,14 +65,6 @@ When the addon loads it initializes saved settings in `MouseFinderDB`. If `alway
   - Example: `/mf size 256`
   - Example chat output: `MouseFinder circleSize: 256`
 
-- `/mf color r g b`
-  - Description: Set the circle color using RGB components (each 0–1 float).
-  - Arguments: `r` `g` `b` — numbers between 0 and 1. (e.g., `1 0 0` for red, `0 1 0` for green)
-  - Effect: Updates `MouseFinderDB.color` and applies the color immediately.
-  - Example: `/mf color 1 0 0` (sets color to red)
-  - If you prefer 0–255 values, convert by dividing by 255 (e.g., `255 128 0` -> `1 0.50196 0`).
-  - Usage error message: `Usage: /mf color r g b  (values 0-1)`
-
 - `/mf alpha N`
   - Description: Set the circle's alpha (opacity).
   - Arguments: `N` — number between 0 (invisible) and 1 (fully opaque).
@@ -65,32 +72,41 @@ When the addon loads it initializes saved settings in `MouseFinderDB`. If `alway
   - Example: `/mf alpha 0.8`
   - Example chat output: `MouseFinder startAlpha: 0.8`
 
-- `/mf` or `/mousefinder` with no/unknown args
-  - Prints usage: `/mf toggle | always | size N | color r g b | alpha N`
+- `/mf color r g b`
+  - Description: Set the circle color using RGB components (each 0–1 float).
+  - Arguments: `r` `g` `b` — numbers between 0 and 1. (e.g., `1 0 0` for red, `0 1 0` for green)
+  - Effect: Updates `MouseFinderDB.color` and applies the color immediately.
+  - Example: `/mf color 1 0 0` (sets color to red)
+  - If you prefer 0–255 values, convert by dividing by 255 (e.g., `255 128 0` -> `1 0.50196 0`).
+  - Usage error message: `Usage: /mf color r g b  (values 0-1)`
+  - The options panel colour picker is usually easier than this command.
+
+- Unknown args
+  - Prints usage: `/mf  (opens options) | toggle | combat | size N | alpha N | color r g b`
 
 ## Defaults
 These are the defaults applied on first run (or if a saved variable is missing):
 
 - enabled: true
-- alwaysVisible: true
 - onlyCombat: false
-- circleSize: 256
+- circleSize: 50
 - startAlpha: 1.0
 - color: {1, 1, 1} (white)
-- hollow: false
 
-Note: `onlyCombat` and `hollow` exist in the saved data defaults but are not exposed via slash commands in the current version. They can be toggled/edited directly in the saved variables file (`MouseFinderDB`) or by adding a small config change to the addon.
+Note: `alwaysVisible` and `hollow` were removed in 1.1. Both were stored in saved
+variables but never had any effect. Stale copies left in an existing `MouseFinderDB`
+are ignored and can be deleted.
 
 ## Saved variables
 - Saved table name: `MouseFinderDB` (stored in your SavedVariables file for this addon).
 - Location: `WTF/Account/<AccountName>/SavedVariables/MouseFinder.lua` (or `SavedVariables` in the character or account folder depending on your WoW client setup).
-- Changes done via slash commands are persisted to `MouseFinderDB`.
+- Changes done via the options panel or slash commands are persisted to `MouseFinderDB`.
 
 ## Examples
 - Toggle the addon on/off:
   - `/mf toggle`
-- Keep the circle visible or hide when toggled:
-  - `/mf always`
+- Only show the circle while in combat:
+  - `/mf combat`
 - Make the circle 128 pixels across:
   - `/mf size 128`
 - Make the circle orange (approx) using 0–1 floats:
@@ -98,26 +114,37 @@ Note: `onlyCombat` and `hollow` exist in the saved data defaults but are not exp
 - Make the circle slightly transparent:
   - `/mf alpha 0.6`
 
-After changing persistent settings you can use `/reload` to ensure full UI update, but most changes (color, alpha, size) apply immediately.
+All changes apply immediately; no `/reload` is required.
 
 ## Limitations & notes
-- There is no in-game graphical options panel in the current release; configuration is via slash commands or editing `MouseFinderDB`.
-- `onlyCombat` exists but currently has no dedicated slash command; the code checks `onlyCombat` if `alwaysVisible` mode is used (circle will hide outside combat if `onlyCombat = true`).
 - The addon uses the texture at `Media/Circle_White.tga`. You can replace or add media if you want a different appearance.
+- The circle is drawn at the `TOOLTIP` frame strata, so it sits above most of the UI.
 
 ## Development & Contributing
 - Contributions, bug reports, and feature requests are welcome. Please open an issue or a pull request.
 - If you add features, keep saved-variable keys backward-compatible where possible.
+- All configuration changes should go through the `Set()` helper in `mouse_finder.lua`, which persists the value and re-applies it in one step. This is what keeps the options panel and slash commands in sync.
 - When changing the code, keep the interface simple and document any new slash commands in this README.
 
 ## Troubleshooting
 - If the circle does not appear:
   - Ensure the addon is enabled in the AddOns list.
+  - Check that "Enabled" is ticked in the options panel, and that "Only in combat" is not unexpectedly on.
   - Run `/reload`.
   - Verify `MouseFinderDB` saved variables (remove or rename to reset to defaults).
 - If chat shows usage errors for a command, double-check argument format (e.g., color uses 0–1 floats).
 
 ## Changelog
+- 2026-09-01 — Updated for WoW 12.1.0 (Interface 120100).
+               Added an in-game options panel built on the modern Settings API,
+               including a colour picker for the circle colour.
+               Fixed `/mf toggle`, which previously saved the setting but never
+               actually hid the circle.
+               Removed the `alwaysVisible` and `hollow` settings, which were stored
+               but had no effect. `/mf always` is replaced by `/mf combat`.
+               Cursor position now uses `GetEffectiveScale`, fixing placement at
+               non-default UI scales.
+
 - 2026-01-26 — Update initial Circle size to be smaller (default: circleSize = 50)
                Removed .vs directory from files and added .gitignore
                Made default circle thicker for better visibility

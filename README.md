@@ -21,6 +21,20 @@ MouseFinder is a lightweight World of Warcraft addon that draws a clear, customi
 3. Start WoW or run `/reload` in-game.
 4. Enable the addon in the AddOn list on the character select screen or in-game.
 
+### Upgrading from 1.1 or earlier
+- Fully exit and restart the game rather than using `/reload`. 1.2 adds a second Lua
+  file (`options.lua`), and WoW builds an addon file list at startup, so a reload alone
+  will not pick it up.
+- If you update by copying files over an existing install rather than replacing the
+  folder, delete the leftover `Media/Circle_White.tga`. Nothing references it from 1.2
+  onward; it is harmless, just dead weight.
+- Your settings carry across automatically on first load. `startAlpha` becomes
+  `opacity`, the dead `alwaysVisible` and `hollow` keys are cleared, and line thickness
+  is derived from your existing circle size so the ring keeps the width it had.
+- The circle draws about 7% larger at the same Circle size setting. The old texture had
+  padding baked into it, so the setting always drew a circle smaller than the number
+  suggested. It is accurate now; lower the size by ~7% to match exactly how it looked.
+
 ## Usage overview
 
 ### Options panel
@@ -155,6 +169,11 @@ All changes apply immediately; no `/reload` is required.
 - If chat shows usage errors for a command, double-check argument format (e.g., color uses 0–1 floats).
 
 ## Changelog
+- 2026-09-01 — Derive line thickness from the saved circle size when upgrading, so
+               existing users keep the ring width they had. Without this anyone on
+               circleSize 256, the 1.0 default, would have dropped from a 25px line
+               to the 5px default.
+
 - 2026-09-01 — Renamed the `startAlpha` saved variable to `opacity`, migrating the
                existing value on load. Cleared the dead `alwaysVisible` and
                `hollow` keys from saved variables.

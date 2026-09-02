@@ -1,4 +1,4 @@
-local ADDON_NAME, ns = ...
+local _, ns = ...
 
 local category
 
@@ -70,6 +70,11 @@ function ns.InitOptions()
 
     AddSlider("MOUSEFINDER_SIZE", "circleSize", "Circle size",
         "Diameter of the circle, in pixels.", 10, 200, 5,
+        function(value) return string.format("%d px", value) end)
+
+    AddSlider("MOUSEFINDER_THICKNESS", "lineThickness", "Line thickness",
+        "Width of the ring, in pixels. Stays the same no matter how large the circle is.",
+        1, 30, 1,
         function(value) return string.format("%d px", value) end)
 
     AddSlider("MOUSEFINDER_ALPHA", "startAlpha", "Opacity",

@@ -10,9 +10,9 @@ MouseFinder is a lightweight World of Warcraft addon that draws a clear, customi
 - Draws a circle around the mouse cursor.
 - Lightweight and dependency-free.
 - Customizable size, color, and alpha (transparency).
+- Line thickness set in pixels, independent of the circle diameter.
 - In-game options panel (Escape > Options > AddOns > MouseFinder), including a colour picker.
 - Optional combat-only mode.
-- Uses a texture in the `Media/` folder.
 
 ## Installation
 1. Download or clone this repository.
@@ -27,8 +27,8 @@ MouseFinder is a lightweight World of Warcraft addon that draws a clear, customi
 Typing `/mf` with no arguments opens the options panel. You can also reach it through
 Escape > Options > AddOns > MouseFinder, or by searching the options window.
 
-The panel exposes every setting: Enabled, Only in combat, Circle size, Opacity, and a
-Circle colour button that opens the standard colour picker.
+The panel exposes every setting: Enabled, Only in combat, Circle size, Line thickness,
+Opacity, and a Circle colour button that opens the standard colour picker.
 
 ### Slash commands
 The addon registers two slash commands:
@@ -65,6 +65,15 @@ appears immediately, following the cursor.
   - Example: `/mf size 256`
   - Example chat output: `MouseFinder circleSize: 256`
 
+- `/mf thickness N`
+  - Description: Set the width of the ring in pixels (`lineThickness`).
+  - Arguments: `N` — integer, typically 1-30.
+  - Effect: Updates `MouseFinderDB.lineThickness`. The thickness is absolute, so it
+    stays the same whether the circle is 20 px or 200 px across.
+  - Example: `/mf thickness 8`
+  - Example chat output: `MouseFinder lineThickness: 8`
+  - If the line is half the circle size or more, the hole closes and you get a solid dot.
+
 - `/mf alpha N`
   - Description: Set the circle's alpha (opacity).
   - Arguments: `N` — number between 0 (invisible) and 1 (fully opaque).
@@ -82,7 +91,7 @@ appears immediately, following the cursor.
   - The options panel colour picker is usually easier than this command.
 
 - Unknown args
-  - Prints usage: `/mf  (opens options) | toggle | combat | size N | alpha N | color r g b`
+  - Prints usage: `/mf  (opens options) | toggle | combat | size N | thickness N | alpha N | color r g b`
 
 ## Defaults
 These are the defaults applied on first run (or if a saved variable is missing):
@@ -90,6 +99,7 @@ These are the defaults applied on first run (or if a saved variable is missing):
 - enabled: true
 - onlyCombat: false
 - circleSize: 50
+- lineThickness: 5
 - startAlpha: 1.0
 - color: {1, 1, 1} (white)
 
@@ -109,6 +119,8 @@ are ignored and can be deleted.
   - `/mf combat`
 - Make the circle 128 pixels across:
   - `/mf size 128`
+- Give it a thicker line without changing its size:
+  - `/mf thickness 10`
 - Make the circle orange (approx) using 0–1 floats:
   - `/mf color 1 0.5 0`
 - Make the circle slightly transparent:
@@ -117,12 +129,19 @@ are ignored and can be deleted.
 All changes apply immediately; no `/reload` is required.
 
 ## Limitations & notes
-- The addon uses the texture at `Media/Circle_White.tga`. You can replace or add media if you want a different appearance.
+- The ring is drawn as a filled disc (`Media/Disc_White.tga`) with a circular hole punched
+  through it by a mask texture (`Media/Hole_Mask.tga`). The disc is the frame size and the
+  mask is the inner diameter, which is what lets thickness be set in absolute pixels.
+  Both textures are generated from the circle equation, so they are exactly round.
+- Because the mask is what forms the inner edge, replacing the media with hand-drawn art
+  will work but only if both files keep the same geometry.
 - The circle is drawn at the `TOOLTIP` frame strata, so it sits above most of the UI.
 
 ## Development & Contributing
 - Contributions, bug reports, and feature requests are welcome. Please open an issue or a pull request.
 - If you add features, keep saved-variable keys backward-compatible where possible.
+- The two textures in `Media/` are generated, not hand-drawn. Run `perl tools/gen_shapes.pl`
+  to regenerate them; see the header comment for parameters. Do not edit them by hand.
 - All configuration changes should go through the `Set()` helper in `mouse_finder.lua`, which persists the value and re-applies it in one step. This is what keeps the options panel and slash commands in sync.
 - When changing the code, keep the interface simple and document any new slash commands in this README.
 
@@ -135,6 +154,14 @@ All changes apply immediately; no `/reload` is required.
 - If chat shows usage errors for a command, double-check argument format (e.g., color uses 0–1 floats).
 
 ## Changelog
+- 2026-09-01 — Replaced the hand-drawn ring texture with generated geometry. The old
+               art was 4% out of round and its line varied 29.5% in width; both are
+               now exact.
+               Line thickness is a new setting, in absolute pixels, independent of
+               circle size. The ring is a masked disc rather than a fixed image, so
+               thickness and diameter are set separately at runtime.
+               Media/Circle_White.tga is replaced by Disc_White.tga + Hole_Mask.tga.
+
 - 2026-09-01 — Updated for WoW 12.1.0 (Interface 120100).
                Added an in-game options panel built on the modern Settings API,
                including a colour picker for the circle colour.

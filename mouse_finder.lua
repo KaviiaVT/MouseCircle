@@ -1,11 +1,13 @@
 local ADDON_NAME, ns = ...
 
-local TEXTURE = "Interface/AddOns/MouseFinder/Media/Circle_White.tga"
+local DISC_TEXTURE = "Interface/AddOns/MouseFinder/Media/Disc_White.tga"
+local HOLE_MASK    = "Interface/AddOns/MouseFinder/Media/Hole_Mask.tga"
 
 local defaults = {
     enabled = true,
     onlyCombat = false,
     circleSize = 50,
+    lineThickness = 5,
     startAlpha = 1.0,
     color = {1, 1, 1}, -- white
 }
@@ -21,10 +23,20 @@ local circle = CreateFrame("Frame", ADDON_NAME .. "Frame", UIParent)
 circle:SetFrameStrata("TOOLTIP")
 circle:Hide()
 
+-- The ring is a filled disc with a circular hole punched through it by a mask.
+-- The disc is always the full frame size and the mask is the inner diameter,
+-- so line thickness is set in real pixels and does not scale with the circle.
 local tex = circle:CreateTexture(nil, "ARTWORK")
-tex:SetTexture(TEXTURE)
+tex:SetTexture(DISC_TEXTURE)
 tex:SetAllPoints(circle)
 tex:SetBlendMode("ADD")
+
+local mask = circle:CreateMaskTexture()
+-- CLAMPTOWHITE keeps everything outside the mask's rect visible, so the mask
+-- removes only the inner circle instead of clipping the whole texture.
+mask:SetTexture(HOLE_MASK, "CLAMPTOWHITE", "CLAMPTOWHITE")
+mask:SetPoint("CENTER", circle, "CENTER")
+tex:AddMaskTexture(mask)
 
 local function ShouldShow()
     if not cfg.enabled then return false end
@@ -45,7 +57,17 @@ circle:SetScript("OnUpdate", UpdatePosition)
 -- slash commands go through this, so they can never drift apart.
 local function ApplyConfig()
     local c = cfg.color or defaults.color
-    circle:SetSize(cfg.circleSize or defaults.circleSize, cfg.circleSize or defaults.circleSize)
+    local size = cfg.circleSize or defaults.circleSize
+    local thickness = cfg.lineThickness or defaults.lineThickness
+
+    circle:SetSize(size, size)
+
+    -- Inner diameter. Once the line is half the circle wide the hole is gone
+    -- and the ring becomes a solid dot, which is the sensible limit.
+    local inner = size - (thickness * 2)
+    if inner < 0.01 then inner = 0.01 end
+    mask:SetSize(inner, inner)
+
     tex:SetVertexColor(c[1], c[2], c[3])
     tex:SetAlpha(cfg.startAlpha or defaults.startAlpha)
 
@@ -56,7 +78,6 @@ local function ApplyConfig()
         circle:Hide()
     end
 end
-ns.ApplyConfig = ApplyConfig
 
 -- The one setter. cfg IS MouseFinderDB, so this both saves and applies.
 local function Set(key, value)
@@ -117,6 +138,9 @@ SlashCmdList["MOUSEFINDER"] = function(msg)
     elseif key == "size" and tonumber(val) then
         Set("circleSize", tonumber(val))
         print(ADDON_NAME .. " circleSize:", cfg.circleSize)
+    elseif key == "thickness" and tonumber(val) then
+        Set("lineThickness", tonumber(val))
+        print(ADDON_NAME .. " lineThickness:", cfg.lineThickness)
     elseif key == "alpha" and tonumber(val) then
         Set("startAlpha", tonumber(val))
         print(ADDON_NAME .. " startAlpha:", cfg.startAlpha)
@@ -132,6 +156,6 @@ SlashCmdList["MOUSEFINDER"] = function(msg)
     elseif key == "" and ns.OpenOptions then
         ns.OpenOptions()
     else
-        print("/mf  (opens options) | toggle | combat | size N | alpha N | color r g b")
+        print("/mf  (opens options) | toggle | combat | size N | thickness N | alpha N | color r g b")
     end
 end

@@ -1,0 +1,5 @@
+# Binary assets. Never apply line-ending conversion to these: a CRLF rewrite
+# would silently corrupt the texture data.
+*.tga binary
+*.blp binary
+*.zip binary

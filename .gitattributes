@@ -3,3 +3,9 @@
 *.tga binary
 *.blp binary
 *.zip binary
+
+# Development files, excluded from the released addon package built by:
+#   git archive --format=zip --prefix=MouseFinder/ -o "MouseFinder <version>.zip" <tag>
+.gitattributes export-ignore
+.gitignore     export-ignore
+tools/         export-ignore

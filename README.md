@@ -170,6 +170,13 @@ All changes apply immediately; no `/reload` is required.
 
 ## Changelog
 
+- 12.1.5 (2026-11-24)
+  - Updated for WoW 12.1.5 (Interface 120105) and the upcoming 12.1.7 patch
+    (Interface 120107). The previous 120100 and 120007 targets are superseded;
+    neither client exists on retail any more.
+  - No functional or behavioural changes. This is a compatibility update only:
+    every API the addon uses is still current on both builds.
+
 - 12.1.0 (2026-09-01)
   - Updated for WoW 12.1.0 (Interface 120100). The previous 110207 / 120001 / 120000
     targets no longer exist on retail.
